@@ -2,6 +2,7 @@ import "./scripts/prepare-pdf-worker.mjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: { agentUpgrade: "security" },
   trailingSlash: true,
   poweredByHeader: false,
   images: { unoptimized: true },
