@@ -60,7 +60,7 @@ const addedTools: Tool[] = [
 ];
 export const tools: Tool[] = [...originalTools, ...addedTools];
 export const categories = [
-  { id: "all", label: "All tools" }, { id: "convert", label: "Convert" },
+  { id: "all", label: "All tools" }, { id: "quick", label: "Quick actions" }, { id: "convert", label: "Convert" },
   { id: "organize", label: "Organize" }, { id: "edit", label: "Edit & optimize" },
   { id: "security", label: "Security" }, { id: "smart", label: "Smart tools" },
 ] as const;

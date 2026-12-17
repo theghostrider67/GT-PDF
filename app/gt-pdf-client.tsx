@@ -31,7 +31,7 @@ export default function GTPdfClient() {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
-  const filteredTools = useMemo(() => tools.filter((tool) => (category === "all" || toolCategory(tool.id) === category) && (!favoritesOnly || favorites.includes(tool.id)) && `${tool.name} ${tool.short} ${tool.description}`.toLowerCase().includes(query.toLowerCase().trim())), [query, category, favoritesOnly, favorites]);
+  const filteredTools = useMemo(() => tools.filter((tool) => (category === "all" || (category === "quick" && popularTools.includes(tool.id)) || toolCategory(tool.id) === category) && (!favoritesOnly || favorites.includes(tool.id)) && `${tool.name} ${tool.short} ${tool.description}`.toLowerCase().includes(query.toLowerCase().trim())), [query, category, favoritesOnly, favorites]);
   const toggleFavorite = (id: ToolId) => setFavorites((current) => {
     const next = current.includes(id) ? current.filter((value) => value !== id) : [...current, id];
     try { localStorage.setItem("ghost-pdf-favorites", JSON.stringify(next)); } catch {}
