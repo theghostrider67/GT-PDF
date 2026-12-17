@@ -152,3 +152,35 @@ footer{border-top:1px solid var(--line);width:min(1170px,calc(100% - 72px));marg
 .how-it-works article>span{color:var(--indigo);font-size:12px}.how-it-works h3{font-size:18px;font-weight:550;margin:18px 0 8px;letter-spacing:-.035em}
 .how-it-works p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
 @media(max-width:620px){.tool-page .workspace-wrap{padding-top:28px}.tool-breadcrumb{margin-bottom:24px;font-size:11px}.how-it-works{width:calc(100% - 32px);padding:16px 0 40px}.how-it-works h2{font-size:31px}.how-it-works>div{grid-template-columns:1fr;gap:10px}.how-it-works article{padding:20px}.how-it-works h3{margin-top:10px}}
+
+/* Cool paper, cobalt actions and warm PDF accents. */
+:root { --ink:#101e36; --muted:#526480; --canvas:#f6f9ff; --indigo:#1955ca; --accent:#2465df; --soft:#e7efff; --line:#173d761c }
+:root[data-theme="dark"] { --ink:#f4f8ff; --muted:#afc0dc; --canvas:#0b1323; --paper:#142037; --indigo:#8abaff; --accent:#79b3ff; --soft:#203452 }
+.hero h1 em { background-image:linear-gradient(110deg,var(--indigo) 18%,#05889a) }
+.hero-glow { background:radial-gradient(ellipse at 36% 47%,#48b5ff4a,transparent 62%),radial-gradient(ellipse at 69% 65%,#47dbca42,transparent 65%); filter:none }
+.hero .primary-button, .process-button, .header-cta { background:#1556d3; color:white; box-shadow:0 6px 18px #1355ca26 }
+.hero .primary-button:hover,.process-button:hover,.header-cta:hover { background:#1044a9;color:white }
+.hero .pdf-file-badge { background:#d53836;color:#fff }
+.hero .sample-chart i { background:linear-gradient(#499bff,#d4e9ff);transform-origin:bottom }
+.hero .sample-chart i:nth-child(7) { background:linear-gradient(#008778,#60deca) }
+.hero .sample-document { box-shadow:0 30px 60px -20px #1b558d44,0 2px 4px #1034730a }
+.hero .document-kicker,.hero .sample-document-foot,.hero .document-top {color:#526987}
+.quick-tools { flex-wrap:wrap; background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:14px 20px;box-shadow:0 10px 30px #16376a08 }
+.quick-tools>div {flex-wrap:wrap;gap:6px}
+.quick-tools a {padding:10px 8px;border-radius:11px;color:var(--ink)}
+.quick-tools a:is(:hover,:focus-visible) {background:var(--soft);color:var(--indigo)}
+.quick-tools a[href*="merge-word"] svg:first-child {color:#2465df}
+.quick-tools a[href*="merge-powerpoint"] svg:first-child {color:#db5022}
+.tool-tile:is(:hover,:focus-within) {border-color:var(--accent);box-shadow:0 12px 25px #1851a415}
+@media(min-width:851px){.hero{min-height:570px}.quick-tools>div{flex-basis:78%}}
+@media(max-width:850px){.quick-tools>div{flex-basis:100%;justify-content:center}.quick-tools{gap:5px}}
+@media(prefers-reduced-motion:no-preference){
+ .hero .sample-document,.hero .floating-label {animation:none}
+ .hero .sample-document {transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+ .hero-experience:is(:hover,:focus-within) .sample-document {transform:rotate(0) translateY(-6px)}
+ .hero-experience:is(:hover,:focus-within) .sample-chart i {animation:reveal-bar .55s cubic-bezier(.2,.8,.2,1) both}
+ .sample-chart i:nth-child(even){animation-delay:.09s!important}
+ .sample-chart i:nth-child(7){animation-delay:.16s!important}
+ @keyframes reveal-bar {from{transform:scaleY(.08)}to{transform:scaleY(1)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero *,.tool-tile{animation:none!important;transition:none!important}}

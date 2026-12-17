@@ -126,7 +126,7 @@ export async function inspectOfficeArchive(file: File, requiredPart: string, sig
   if (offset !== start + size || !names.has("[Content_Types].xml") || !names.has(requiredPart)) fail("This archive is not the expected Office document type.");
 }
 export async function validateInputFile(file: File, tool: ToolId, signal?: AbortSignal) {
-  const kind = ["images", "scan"].includes(tool) ? "image" : tool === "html-pdf" ? "html" : tool === "word-pdf" ? "docx" : tool === "powerpoint-pdf" ? "pptx" : tool === "excel-pdf" ? file.name.split(".").pop()?.toLowerCase() || "xlsx" : "pdf";
+  const kind = ["images", "scan"].includes(tool) ? "image" : tool === "html-pdf" ? "html" : (tool === "word-pdf" || tool === "merge-word") ? "docx" : (tool === "powerpoint-pdf" || tool === "merge-powerpoint") ? "pptx" : tool === "excel-pdf" ? file.name.split(".").pop()?.toLowerCase() || "xlsx" : "pdf";
   assertFileSize(file, kind === "html"); canceled(signal);
   if (checked.get(file)?.has(kind)) return;
   if (kind === "image") await validateImageFile(file);

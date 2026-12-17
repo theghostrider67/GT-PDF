@@ -134,12 +134,12 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
       if (["images", "scan"].includes(activeTool.id)) return ["image/jpeg", "image/png"].includes(file.type) || /\.(jpe?g|png)$/i.test(file.name);
       if (activeTool.id === "html-pdf") return /\.html?$/i.test(file.name) || file.type === "text/html";
       if (["excel-pdf"].includes(activeTool.id)) return /\.(xlsx?|csv)$/i.test(file.name);
-      if (activeTool.id === "powerpoint-pdf") return /\.pptx$/i.test(file.name);
-      if (activeTool.id === "word-pdf") return /\.docx$/i.test(file.name);
+      if ((activeTool.id === "powerpoint-pdf" || activeTool.id === "merge-powerpoint")) return /\.pptx$/i.test(file.name);
+      if ((activeTool.id === "word-pdf" || activeTool.id === "merge-word")) return /\.docx$/i.test(file.name);
       return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
     });
     if (!valid.length) {
-      const wanted = ["images", "scan"].includes(activeTool.id) ? "JPG or PNG images" : activeTool.id === "excel-pdf" ? "an XLSX, XLS, or CSV file" : activeTool.id === "powerpoint-pdf" ? "a PPTX file" : activeTool.id === "word-pdf" ? "a DOCX file" : "a PDF file";
+      const wanted = ["images", "scan"].includes(activeTool.id) ? "JPG or PNG images" : activeTool.id === "excel-pdf" ? "an XLSX, XLS, or CSV file" : (activeTool.id === "powerpoint-pdf" || activeTool.id === "merge-powerpoint") ? "a PPTX file" : (activeTool.id === "word-pdf" || activeTool.id === "merge-word") ? "a DOCX file" : "a PDF file";
       setError(`Choose ${wanted}.`);
       return;
     }
@@ -174,7 +174,7 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
       if (nested) throw caught;
       setError(caught instanceof Error ? caught.message : "This file could not be checked."); jobRunning.current = false; setBusy(false); return;
     }
-    if (!nested && selectedFiles.length > 1 && !["merge", "images", "scan", "compare"].includes(activeTool.id)) {
+    if (!nested && selectedFiles.length > 1 && !["merge-word", "merge-powerpoint", "merge", "images", "scan", "compare"].includes(activeTool.id)) {
       jobRunning.current = true;
       setBusy(true);
       setResult(null);
@@ -202,8 +202,8 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
       }
       return;
     }
-    if (activeTool.id === "merge" && selectedFiles.length < 2) {
-      setError("Add at least two PDFs to merge.");
+    if (["merge","merge-word","merge-powerpoint"].includes(activeTool.id) && selectedFiles.length < 2) {
+      setError("Add at least two files to merge.");
       jobRunning.current = false; setBusy(false); return;
     }
     if (!nested) {
@@ -362,6 +362,12 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
         const { officeToPdf } = await import("@/lib/office-to-pdf");
         output = await officeToPdf(selectedFiles[0], activeTool.id as "word-pdf" | "powerpoint-pdf" | "excel-pdf", publicBasePath);
         filename = `${safeBaseName(selectedFiles[0].name)}.pdf`;
+      } else if (activeTool.id === "merge-word" || activeTool.id === "merge-powerpoint") {
+        const word = activeTool.id === "merge-word";
+        const { mergeOffice } = await import("@/lib/merge-office");
+        output = await mergeOffice(selectedFiles, word);
+        filename = word ? "merged.docx" : "merged.pptx";
+        mime = "application/vnd.openxmlformats-officedocument." + (word ? "wordprocessingml.document" : "presentationml.presentation");
       } else if (activeTool.id === "merge") {
         const result = await PDFDocument.create();
         for (const file of selectedFiles) {
@@ -512,7 +518,7 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
   const isImageTool = ["images", "scan"].includes(activeTool.id);
   const isVisualTool = ["edit", "forms", "redact", "crop", "sign"].includes(activeTool.id);
   const isSingleFileTool = isVisualTool || ["translate", "summarize", "html-pdf"].includes(activeTool.id);
-  const inputNoun = isImageTool ? "your images" : activeTool.id === "excel-pdf" ? "your spreadsheets" : activeTool.id === "powerpoint-pdf" ? "your presentations" : activeTool.id === "word-pdf" ? "your Word documents" : activeTool.id === "html-pdf" ? "your HTML file" : activeTool.id === "compare" ? "two PDFs" : "your PDFs";
+  const inputNoun = isImageTool ? "your images" : activeTool.id === "excel-pdf" ? "your spreadsheets" : (activeTool.id === "powerpoint-pdf" || activeTool.id === "merge-powerpoint") ? "your presentations" : (activeTool.id === "word-pdf" || activeTool.id === "merge-word") ? "your Word documents" : activeTool.id === "html-pdf" ? "your HTML file" : activeTool.id === "compare" ? "two PDFs" : "your PDFs";
   const hasInput = files.length > 0 || (activeTool.id === "html-pdf" && Boolean(options.html.trim()));
   const canPreview = files.length > 0 && /\.pdf$/i.test(files[0].name) && !["unlock", "repair", "protect", "compare", "organize"].includes(activeTool.id) && !(activeTool.id === "sign" && signatureMode === "type");
   const saveRecipe = () => { try { localStorage.setItem("ghost-pdf-workflow", JSON.stringify(options.workflow)); setMessage("Workflow saved on this device."); } catch { setError("This browser could not save the workflow."); } };
@@ -553,7 +559,7 @@ export default function ToolWorkspace({ toolId }: { toolId: ToolId }) {
             {activeTool.id === "optimize" && <p className="inline-note"><Gauge /> GHOST PDF will rebuild the file using compact object streams. Results vary depending on the source PDF.</p>}
 
           <AdvancedToolOptions id={activeTool.id} options={options} setOptions={setOptions} pageRange={pageRange} setPageRange={setPageRange} translationSupport={translationSupport} summarySupport={summarySupport}/>
-          {!["protect", "pdfa", "forms", "pdf-images", "split", "markdown", "summarize", "translate", "pdf-word", "pdf-excel", "pdf-powerpoint"].includes(activeTool.id) && <details className="workflow-panel"><summary><Workflow/><span>Do a little more. In one go.</span><ChevronDown/></summary><div className="workflow-content"><label className="check-option"><input type="checkbox" checked={workflowEnabled} onChange={(event) => setWorkflowEnabled(event.target.checked)}/><span>Apply a finishing workflow</span></label>{workflowEnabled && <><label className="option-field"><span>Then rotate every page</span><select value={options.workflow.rotate} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, rotate: Number(event.target.value) } }))}><option value="0">Keep orientation</option><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label className="check-option"><input type="checkbox" checked={options.workflow.number} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, number: event.target.checked } }))}/><span>Add page numbers</span></label><label className="option-field"><span>Then add a watermark</span><input value={options.workflow.watermark} maxLength={40} placeholder="Optional text" onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, watermark: event.target.value } }))}/></label><label className="check-option"><input type="checkbox" checked={options.workflow.compress} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, compress: event.target.checked } }))}/><span>Finish with visual compression (flattens pages)</span></label></>}<div className="recipe-actions"><button type="button" className="subtle-button" onClick={saveRecipe}>Save workflow</button><button type="button" className="subtle-button" onClick={loadRecipe}>Use saved workflow</button></div><small>Only this recipe is saved. Your documents and passwords are never stored.</small></div></details>}
+          {!["merge-word", "merge-powerpoint", "protect", "pdfa", "forms", "pdf-images", "split", "markdown", "summarize", "translate", "pdf-word", "pdf-excel", "pdf-powerpoint"].includes(activeTool.id) && <details className="workflow-panel"><summary><Workflow/><span>Do a little more. In one go.</span><ChevronDown/></summary><div className="workflow-content"><label className="check-option"><input type="checkbox" checked={workflowEnabled} onChange={(event) => setWorkflowEnabled(event.target.checked)}/><span>Apply a finishing workflow</span></label>{workflowEnabled && <><label className="option-field"><span>Then rotate every page</span><select value={options.workflow.rotate} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, rotate: Number(event.target.value) } }))}><option value="0">Keep orientation</option><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label className="check-option"><input type="checkbox" checked={options.workflow.number} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, number: event.target.checked } }))}/><span>Add page numbers</span></label><label className="option-field"><span>Then add a watermark</span><input value={options.workflow.watermark} maxLength={40} placeholder="Optional text" onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, watermark: event.target.value } }))}/></label><label className="check-option"><input type="checkbox" checked={options.workflow.compress} onChange={(event) => setOptions((current) => ({ ...current, workflow: { ...current.workflow, compress: event.target.checked } }))}/><span>Finish with visual compression (flattens pages)</span></label></>}<div className="recipe-actions"><button type="button" className="subtle-button" onClick={saveRecipe}>Save workflow</button><button type="button" className="subtle-button" onClick={loadRecipe}>Use saved workflow</button></div><small>Only this recipe is saved. Your documents and passwords are never stored.</small></div></details>}
           {error && <p className="feedback error" role="alert">{error}</p>}{message && <p className="feedback success" role="status"><Check/>{message}</p>}
           <button type="button" className="process-button" onClick={() => void processFiles()} disabled={busy || validating || (activeTool.id === "translate" && ["unavailable", "checking"].includes(translationSupport))}>{busy ? <><span className="spinner"/><span>{progress || "Processing on your device…"}</span></> : <><span>{activeTool.id === "edit" || activeTool.id === "forms" || activeTool.id === "redact" ? "Save your PDF" : activeTool.name}</span><ArrowRight/></>}</button>
           <p className="processing-promise"><LockKeyhole/> Made here. Downloaded here. Never uploaded.</p>

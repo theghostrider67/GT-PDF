@@ -57,7 +57,7 @@ export function SiteHeader({ onSearch }: { onSearch?: () => void }) {
       <Link prefetch={false} href="/#tools" onClick={() => setMobileMenu(false)}>All tools</Link>
       <Link prefetch={false} href="/#how-it-works" onClick={() => setMobileMenu(false)}>How it works</Link>
       <Link prefetch={false} href="/#privacy" onClick={() => setMobileMenu(false)}>Privacy</Link>
-      <a href="https://tasinhossainorko.netlify.app/" target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(false)}>Creator: Tasin Hossain Orko</a>
+      <a href="https://tasinhossainorko.vercel.app/" target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenu(false)}>Creator: Tasin Hossain Orko</a>
     </nav>
     <div className="header-actions">{onSearch ? <button type="button" className="header-search" aria-label="Search tools" onClick={onSearch}><Search/><kbd>⌘ K</kbd></button> : <Link prefetch={false} href="/?search=1#tools" className="header-search" aria-label="Search tools"><Search/><kbd>⌘ K</kbd></Link>}<button type="button" className="icon-button theme-button" onClick={toggleTheme} aria-label={dark ? "Use light appearance" : "Use dark appearance"}>{dark ? <Sun/> : <Moon/>}</button><Link prefetch={false} className="header-cta" href="/#tools">All tools <ArrowUpRight/></Link><button type="button" className="menu-button" onClick={() => setMobileMenu((value) => !value)} aria-label="Toggle navigation" aria-expanded={mobileMenu}>{mobileMenu ? <X/> : <Menu/>}</button></div>
   </header>;

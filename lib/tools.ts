@@ -1,6 +1,6 @@
 import { Copy, Crop, FileImage, FileOutput, FilePenLine, FileSpreadsheet, FileText, Files, Hash, Layers3, ListRestart, Minimize2, Presentation, RotateCw, Signature, Sparkles, Split, Stamp, Table2, Trash2 } from "lucide-react";
 import { Archive, Braces, FileCode2, GitCompareArrows, Image, Languages, ListChecks, Lock, Pencil, ScanLine, ScanText, Shield, Unlock, WandSparkles } from "lucide-react";
-export type ToolId = "merge" | "extract" | "organize" | "rotate" | "optimize" | "number" | "watermark" | "images" | "duplicate" | "delete" | "blank" | "reverse" | "crop" | "sign" | "metadata" | "pdf-excel" | "excel-pdf" | "pdf-powerpoint" | "powerpoint-pdf" | "pdf-word" | "word-pdf" | "split" | "compress" | "pdf-images" | "html-pdf" | "pdfa" | "scan" | "repair" | "ocr" | "edit" | "forms" | "unlock" | "protect" | "redact" | "compare" | "summarize" | "translate" | "markdown";
+export type ToolId = "merge-word" | "merge-powerpoint" | "merge" | "extract" | "organize" | "rotate" | "optimize" | "number" | "watermark" | "images" | "duplicate" | "delete" | "blank" | "reverse" | "crop" | "sign" | "metadata" | "pdf-excel" | "excel-pdf" | "pdf-powerpoint" | "powerpoint-pdf" | "pdf-word" | "word-pdf" | "split" | "compress" | "pdf-images" | "html-pdf" | "pdfa" | "scan" | "repair" | "ocr" | "edit" | "forms" | "unlock" | "protect" | "redact" | "compare" | "summarize" | "translate" | "markdown";
 export type Tool = {
   id: ToolId;
   name: string;
@@ -20,6 +20,8 @@ const originalTools: Tool[] = [
   { id: "pdf-excel", name: "PDF to Excel", short: "Extract pages to sheets", description: "Extract page text into an editable Excel workbook.", Icon: FileSpreadsheet, color: "excel", accept: "application/pdf,.pdf", multiple: false },
   { id: "excel-pdf", name: "Excel to PDF", short: "Sheets to printable pages", description: "Convert styled worksheets into PDF pages, including pictures and tables.", Icon: Table2, color: "excel", accept: ".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv", multiple: false },
   { id: "merge", name: "Merge PDF", short: "Combine PDFs", description: "Combine several PDFs in the exact order you choose.", Icon: Files, color: "coral", accept: "application/pdf,.pdf", multiple: true },
+  { id: "merge-word", name: "Merge Word", short: "Combine DOCX files", description: "Join Word documents into one editable DOCX, with each document starting on a new page.", Icon: FileText, color: "word", accept: ".docx", multiple: true },
+  { id: "merge-powerpoint", name: "Merge PowerPoint", short: "Combine PPTX files", description: "Combine presentations of the same slide size into one editable PPTX.", Icon: Presentation, color: "powerpoint", accept: ".pptx", multiple: true },
   { id: "extract", name: "Extract pages", short: "Keep selected pages", description: "Create a new PDF with only the pages you need.", Icon: Split, color: "blue", accept: "application/pdf,.pdf", multiple: false },
   { id: "organize", name: "Organize PDF", short: "Reorder any pages", description: "Rebuild a document in a custom page order.", Icon: Layers3, color: "violet", accept: "application/pdf,.pdf", multiple: false },
   { id: "rotate", name: "Rotate PDF", short: "Turn every page", description: "Rotate every page clockwise or upside down.", Icon: RotateCw, color: "mint", accept: "application/pdf,.pdf", multiple: false },
@@ -64,11 +66,11 @@ export const categories = [
 ] as const;
 export type Category = typeof categories[number]["id"];
 export function toolCategory(id: ToolId): Category {
-  if (["merge", "split", "extract", "organize", "duplicate", "delete", "blank", "reverse"].includes(id)) return "organize";
+  if (["merge","merge-word","merge-powerpoint", "split", "extract", "organize", "duplicate", "delete", "blank", "reverse"].includes(id)) return "organize";
   if (["unlock", "protect", "redact", "sign", "compare"].includes(id)) return "security";
   if (["ocr", "summarize", "translate", "markdown"].includes(id)) return "smart";
   if (["edit", "rotate", "crop", "number", "watermark", "metadata", "optimize", "compress", "repair", "forms"].includes(id)) return "edit";
   return "convert";
 }
-export const popularTools: ToolId[] = ["merge", "compress", "pdf-word", "edit", "pdf-images", "protect"];
+export const popularTools: ToolId[] = ["merge", "compress", "pdf-word", "merge-word", "merge-powerpoint", "protect"];
 export const advancedTools = new Set<ToolId>(addedTools.map((tool) => tool.id));
